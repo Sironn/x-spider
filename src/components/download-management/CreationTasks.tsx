@@ -40,7 +40,7 @@ export const CreationTasks: React.FC = () => {
                 {t.skipCount > 0 && (
                   <span>
                     已跳过
-                    <Tooltip title="以下几种情况会跳过：1. 已经有相同文件名存在并打开跳过相同文件开关；2. 爬取进程未到指定开始日期。">
+                    <Tooltip title="以下几种情况会跳过：1. 已有下载记录，或目标目录已存在同名文件；2. 爬取进程未到指定开始日期。">
                       <QuestionCircleOutlined className="ml-1 text-ant-color-primary" />
                     </Tooltip>
                     ：{t.skipCount}

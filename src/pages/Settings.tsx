@@ -6,6 +6,7 @@ import { Item } from '../components/settings/Item';
 import { DownloadOutlined, GlobalOutlined } from '@ant-design/icons';
 import Joi from 'joi';
 import { SavePathSelector } from '../components/settings/SavePathSelector';
+import { DownloadRecordSetting } from '../components/settings/DownloadRecordSetting';
 import { Button, Input, Switch } from 'antd';
 import { FileNameTemplateInput } from '../components/settings/FileNameTemplateInput';
 import { VariablePicker } from '../components/settings/VariablePicker';
@@ -16,7 +17,12 @@ export const Settings: React.FC = () => {
   return (
     <>
       <PageHeader />
-      <Section title="下载" name="download" titleIcon={<DownloadOutlined />}>
+      <Section
+        title="下载"
+        name="download"
+        titleIcon={<DownloadOutlined />}
+        className="pb-[16px]"
+      >
         <Item
           validator={(value) => {
             return Joi.string()
@@ -74,14 +80,7 @@ export const Settings: React.FC = () => {
           <FileNameTemplateInput />
         </Item>
         <VariablePicker />
-        <Item
-          settingKey="sameFileSkip"
-          label="跳过相同文件"
-          valuePropName="checked"
-          description="存在同名文件时，是否跳过下载"
-        >
-          <Switch />
-        </Item>
+        <DownloadRecordSetting />
       </Section>
       <Section title="代理" name="proxy" titleIcon={<GlobalOutlined />}>
         <Item label="启用代理" settingKey="enable" valuePropName="checked">

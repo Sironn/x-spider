@@ -143,10 +143,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - arch: x64
+          - arch: intel
             runner: macos-15-intel
             target: x86_64-apple-darwin
-          - arch: arm64
+          - arch: apple-silicon
             runner: macos-15
             target: aarch64-apple-darwin
     steps:
@@ -186,6 +186,20 @@ jobs:
 
       - name: Build macOS ${{ matrix.arch }}
         run: pnpm tauri build --target ${{ matrix.target }} --bundles dmg
+
+      - name: Rename macOS dmg
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "src-tauri/target/${{ matrix.target }}/release/bundle/dmg"
+          for f in *_x64.dmg; do
+            [ -e "$f" ] || continue
+            mv "$f" "${f%_x64.dmg}_intel.dmg"
+          done
+          for f in *_aarch64.dmg; do
+            [ -e "$f" ] || continue
+            mv "$f" "${f%_aarch64.dmg}_apple-silicon.dmg"
+          done
 
       - name: Upload macOS release artifact
         uses: actions/upload-artifact@v4

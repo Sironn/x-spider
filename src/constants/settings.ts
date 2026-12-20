@@ -9,12 +9,14 @@ export const DEFAULT_SETTINGS: Settings = {
   download: {
     saveDirBase: '',
     dirTemplate: '%USER_SCREEN_NAME%',
-    fileNameTemplate: '%USER_SCREEN_NAME% [%POST_TIME%] %POST_ID%_%MEDIA_INDEX%%EXT%',
-    sameFileSkip: true,
+    fileNameTemplate:
+      '%USER_SCREEN_NAME% [%POST_TIME%] %POST_ID%_%MEDIA_INDEX%%EXT%',
+    recordEnabled: true,
+    recordMode: 'database',
   },
   app: {
     writeLogs: false,
   },
 };
 
-export const CURRENT_SETTINGS_VERSION = 2;
+export const CURRENT_SETTINGS_VERSION = 3;
