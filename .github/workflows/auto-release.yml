@@ -127,10 +127,20 @@ jobs:
       - name: Build Windows x64
         run: pnpm tauri build --target x86_64-pc-windows-msvc
 
+      - name: Rename Windows installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          for f in *_x64-setup.exe; do
+            [ -e "$f" ] || continue
+            mv "$f" "${f%_x64-setup.exe}_windows-x64-setup.exe"
+          done
+
       - name: Upload Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: x-spider-windows-x64
+          name: x-spider-v${{ needs.prepare.outputs.version }}-windows-x64
           path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 14
@@ -194,17 +204,17 @@ jobs:
           cd "src-tauri/target/${{ matrix.target }}/release/bundle/dmg"
           for f in *_x64.dmg; do
             [ -e "$f" ] || continue
-            mv "$f" "${f%_x64.dmg}_intel.dmg"
+            mv "$f" "${f%_x64.dmg}_macos-intel.dmg"
           done
           for f in *_aarch64.dmg; do
             [ -e "$f" ] || continue
-            mv "$f" "${f%_aarch64.dmg}_apple-silicon.dmg"
+            mv "$f" "${f%_aarch64.dmg}_macos-apple-silicon.dmg"
           done
 
       - name: Upload macOS release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: x-spider-macos-${{ matrix.arch }}
+          name: x-spider-v${{ needs.prepare.outputs.version }}-macos-${{ matrix.arch }}
           path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
