@@ -52,6 +52,13 @@ export const useSettingsStore = create(
           delete state.download.savePath;
         }
 
+        if (version < 3) {
+          state.download = R.mergeDeepRight(
+            DEFAULT_SETTINGS.download,
+            state.download || {},
+          );
+        }
+
         return state;
       },
     },

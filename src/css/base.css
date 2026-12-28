@@ -173,6 +173,18 @@ h5.ant-typography {
   font-weight: 500;
 }
 
+/* 下载记录：判重模式下拉框与选项列表统一为常规控件字号 */
+.xspider-record-mode-select .ant-select-selection-item,
+.xspider-record-mode-select .ant-select-selection-placeholder,
+.xspider-record-mode-select .ant-select-selection-search-input {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.xspider-record-mode-dropdown .ant-select-item {
+  font-size: 14px;
+}
+
 /* Tables: quieter borders and clearer hierarchy without changing dimensions. */
 .ant-table-wrapper .ant-table {
   color: var(--xspider-text);
@@ -228,6 +240,20 @@ h5.ant-typography {
 .ant-modal .ant-modal-title {
   color: #1c2a3e;
   font-weight: 650;
+}
+
+.ant-tooltip {
+  z-index: 9999;
+  max-width: min(280px, calc(100vw - 24px));
+  pointer-events: none;
+  line-height: 1.5715;
+}
+
+.ant-tooltip .ant-tooltip-inner {
+  max-width: min(280px, calc(100vw - 24px));
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.5715;
 }
 
 .ant-divider {

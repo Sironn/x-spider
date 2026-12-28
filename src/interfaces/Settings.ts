@@ -7,13 +7,14 @@ export interface Settings_V1 {
   download: {
     savePath: string;
     fileNameTemplate: string;
-    sameFileSkip: boolean;
   };
   app: {
     autoCheckUpdate: boolean;
     acceptPrerelease: boolean;
   };
 }
+
+export type DownloadRecordMode = 'database' | 'database_and_file';
 
 export interface Settings_V2 {
   proxy: {
@@ -25,7 +26,8 @@ export interface Settings_V2 {
     saveDirBase: string;
     dirTemplate: string;
     fileNameTemplate: string;
-    sameFileSkip: boolean;
+    recordEnabled: boolean;
+    recordMode: DownloadRecordMode;
   };
   app: {
     writeLogs: boolean;

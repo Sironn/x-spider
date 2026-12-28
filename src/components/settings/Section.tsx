@@ -5,6 +5,7 @@ export interface SectionProps extends PropsWithChildren {
   title: string;
   name: string;
   titleIcon?: ReactNode;
+  className?: string;
 }
 
 const context = createContext<Pick<SectionProps, 'name'>>({
@@ -16,11 +17,12 @@ export const Section: React.FC<SectionProps> = ({
   title,
   children,
   titleIcon = <SettingFilled />,
+  className = '',
 }) => {
   return (
     <context.Provider value={{ name }}>
       <section
-        className="mb-4 bg-white p-4 border-[1px] rounded-md"
+        className={`mb-4 bg-white p-4 border-[1px] rounded-md ${className}`}
         aria-label={title}
       >
         <h2 className="font-bold text-xl mb-4 flex items-center">
