@@ -57,12 +57,16 @@ export async function getAccountInfo(
   const nameMatch = html.match(/"screen_name":"(.*?)"/);
   if (nameMatch === null) throw new Error('Cannot find name in response');
 
-  const avatarMatch = html.match(/"profile_image_url_https":"(.*?)"/);
-  if (avatarMatch === null) throw new Error('Cannot find avatar in response');
+  const avatar =
+    html.match(/"profile_image_url_https":"(.*?)"/)?.[1] ??
+    html
+      .match(/https:\/\/pbs\.twimg\.com\/profile_images\/[^"'\s<>\\]+/)?.[0]
+      ?.replace(/&amp;/g, '&');
+  if (!avatar) throw new Error('Cannot find avatar in response');
 
   return {
     screenName: nameMatch[1],
-    avatar: avatarMatch[1],
+    avatar,
   };
 }
 

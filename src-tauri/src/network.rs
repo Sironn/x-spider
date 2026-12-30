@@ -1,12 +1,61 @@
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 use reqwest::Method;
 use serde_json::Value;
+
+const CHECK_URL: &str = "https://x.com/";
+const CHECK_TIMEOUT_SECS: u64 = 10;
 
 #[derive(Default, serde::Serialize)]
 pub struct Response {
   status: u16,
   headers: HashMap<String, Vec<String>>,
   body: Value,
+}
+
+pub(crate) fn build_client(
+  enable_proxy: bool,
+  proxy_url: &str,
+  timeout_secs: Option<u64>,
+) -> Result<reqwest::Client, String> {
+  let mut builder = reqwest::Client::builder();
+
+  if let Some(secs) = timeout_secs {
+    builder = builder.timeout(Duration::from_secs(secs));
+  }
+
+  // Auto set proxy settings
+  if enable_proxy {
+    if proxy_url.len() != 0 {
+      // Use custom proxy url
+      let proxy_http = reqwest::Proxy::http(proxy_url.to_string())
+        .or(Err("Failed to set proxy url".to_string()))?;
+      let proxy_https = reqwest::Proxy::https(proxy_url.to_string())
+        .or(Err("Failed to set proxy url".to_string()))?;
+      builder = builder.proxy(proxy_http).proxy(proxy_https);
+    }
+  } else {
+    // No proxy
+    builder = builder.no_proxy();
+  }
+
+  builder
+    .build()
+    .or(Err("Failed to build reqwest client".to_string()))
+}
+
+pub(crate) fn format_reqwest_error(err: &reqwest::Error) -> String {
+  let mut message = err.to_string();
+  let mut source = std::error::Error::source(err);
+  while let Some(cause) = source {
+    let cause_text = cause.to_string();
+    if !message.contains(&cause_text) {
+      message.push_str(": ");
+      message.push_str(&cause_text);
+    }
+    source = cause.source();
+  }
+  message
 }
 
 #[tauri::command]
@@ -32,26 +81,7 @@ pub async fn network_fetch(
   }?;
 
   // Build client
-  let client = {
-    let mut b = reqwest::Client::builder();
-
-    // Auto set proxy settings
-    if enable_proxy {
-      if proxy_url.len() == 0 {
-        // Use system proxy, do nothing
-      } else {
-        // Use custom proxy url
-        let proxy_http = reqwest::Proxy::http(proxy_url.clone()).or(Err("Failed to set proxy url".to_string()))?;
-        let proxy_https = reqwest::Proxy::https(proxy_url.clone()).or(Err("Failed to set proxy url".to_string()))?;
-        b = b.proxy(proxy_http).proxy(proxy_https);
-      }
-    } else {
-      // No proxy
-      b = b.no_proxy();
-    }
-
-    b.build().or(Err("Failed to build reqwest client".to_string()))
-  }?;
+  let client = build_client(enable_proxy, &proxy_url, None)?;
 
   // Build request
   let request = {
@@ -134,4 +164,29 @@ pub async fn network_get_system_proxy_url() -> Result<HashMap<String, String>, (
   }
 
   Ok(mapped_proxies)
+}
+
+#[derive(Default, serde::Serialize)]
+pub struct ConnectionCheckResult {
+  status: u16,
+  latency_ms: u64,
+}
+
+#[tauri::command]
+pub async fn network_check_connection(
+  enable_proxy: bool,
+  proxy_url: String,
+) -> Result<ConnectionCheckResult, String> {
+  let client = build_client(enable_proxy, &proxy_url, Some(CHECK_TIMEOUT_SECS))?;
+  let started_at = Instant::now();
+  let response = client
+    .get(CHECK_URL)
+    .send()
+    .await
+    .map_err(|err| format_reqwest_error(&err))?;
+
+  Ok(ConnectionCheckResult {
+    status: response.status().as_u16(),
+    latency_ms: started_at.elapsed().as_millis() as u64,
+  })
 }

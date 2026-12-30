@@ -51,16 +51,12 @@
       },
       "fs": {
         "all": true,
-        "scope": [
-          "**"
-        ]
+        "scope": ["**"]
       }
     },
     "bundle": {
       "active": true,
-      "targets": [
-        "nsis"
-      ],
+      "targets": ["nsis"],
       "identifier": "x-spider",
       "icon": [
         "icons/32x32.png",
@@ -69,9 +65,7 @@
         "icons/icon.icns",
         "icons/icon.ico"
       ],
-      "externalBin": [
-        "binaries/aria2c"
-      ]
+      "externalBin": ["binaries/aria2c"]
     },
     "security": {
       "csp": null
@@ -81,12 +75,13 @@
         "fullscreen": false,
         "resizable": true,
         "title": "X-Spider",
-        "width": 1280,
-        "height": 920,
-        "minWidth": 800,
-        "minHeight": 600,
+        "width": 960,
+        "height": 600,
+        "minWidth": 760,
+        "minHeight": 540,
         "decorations": true,
-        "center": true
+        "center": true,
+        "visible": false
       }
     ]
   }

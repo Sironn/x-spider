@@ -275,14 +275,12 @@ pub fn download_record_delete(
   })
 }
 
-#[tauri::command]
-pub fn download_record_export(
-  app: AppHandle,
-  state: State<'_, DownloadRecordState>,
-  path: String,
+pub(crate) fn export_content(
+  app: &AppHandle,
+  state: &DownloadRecordState,
   exported_at: String,
-) -> Result<usize, String> {
-  with_db(&app, &state, |conn| {
+) -> Result<(usize, String), String> {
+  with_db(app, state, |conn| {
     let mut stmt = conn
       .prepare(
         "SELECT account_id, account_name, media_id, post_id, file_name
@@ -305,21 +303,17 @@ pub fn download_record_export(
     };
     let content = serde_json::to_string_pretty(&export_file)
       .map_err(|err| format!("生成导出内容失败：{err}"))?;
-    fs::write(&path, content).map_err(|err| format!("写入导出文件失败：{err}"))?;
 
-    Ok(total)
+    Ok((total, content))
   })
 }
 
-#[tauri::command]
-pub fn download_record_import(
-  app: AppHandle,
-  state: State<'_, DownloadRecordState>,
-  path: String,
+pub(crate) fn import_content(
+  app: &AppHandle,
+  state: &DownloadRecordState,
+  content: &str,
 ) -> Result<DownloadRecordImportResult, String> {
-  let content =
-    fs::read_to_string(&path).map_err(|err| format!("读取导入文件失败：{err}"))?;
-  let export_file: DownloadRecordExportFile = serde_json::from_str(&content)
+  let export_file: DownloadRecordExportFile = serde_json::from_str(content)
     .map_err(|_| "导入文件格式不正确，请选择由 X-Spider 导出的下载记录文件".to_string())?;
 
   if export_file.app != EXPORT_APP || export_file.kind != EXPORT_KIND {
@@ -340,7 +334,7 @@ pub fn download_record_import(
     }
   }
 
-  with_db(&app, &state, |conn| {
+  with_db(app, state, |conn| {
     let tx = conn.transaction().map_err(|err| err.to_string())?;
     let mut inserted = 0usize;
     let mut updated = 0usize;
@@ -362,4 +356,27 @@ pub fn download_record_import(
       updated,
     })
   })
+}
+
+#[tauri::command]
+pub fn download_record_export(
+  app: AppHandle,
+  state: State<'_, DownloadRecordState>,
+  path: String,
+  exported_at: String,
+) -> Result<usize, String> {
+  let (total, content) = export_content(&app, &state, exported_at)?;
+  fs::write(&path, content).map_err(|err| format!("写入导出文件失败：{err}"))?;
+  Ok(total)
+}
+
+#[tauri::command]
+pub fn download_record_import(
+  app: AppHandle,
+  state: State<'_, DownloadRecordState>,
+  path: String,
+) -> Result<DownloadRecordImportResult, String> {
+  let content =
+    fs::read_to_string(&path).map_err(|err| format!("读取导入文件失败：{err}"))?;
+  import_content(&app, &state, &content)
 }

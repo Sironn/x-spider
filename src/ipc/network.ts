@@ -97,6 +97,21 @@ async function requestInternal(
   return res;
 }
 
+export interface ConnectionCheckResult {
+  status: number;
+  latency_ms: number;
+}
+
+export async function checkConnection(
+  enableProxy: boolean,
+  proxyUrl: string,
+): Promise<ConnectionCheckResult> {
+  return await invoke<ConnectionCheckResult>('network_check_connection', {
+    enableProxy,
+    proxyUrl,
+  });
+}
+
 export async function getSystemProxy(): Promise<string> {
   const map: Record<string, string> = await invoke(
     'network_get_system_proxy_url',

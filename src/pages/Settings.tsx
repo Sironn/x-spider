@@ -1,19 +1,72 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageHeader } from '../components/PageHeader';
-import { Section } from '../components/settings/Section';
+import {
+  Section,
+  SectionContextProvider,
+} from '../components/settings/Section';
 import { Item } from '../components/settings/Item';
-import { DownloadOutlined, GlobalOutlined } from '@ant-design/icons';
+import {
+  CheckCircleFilled,
+  CloseCircleFilled,
+  CloudOutlined,
+  DownloadOutlined,
+  GlobalOutlined,
+} from '@ant-design/icons';
 import Joi from 'joi';
 import { SavePathSelector } from '../components/settings/SavePathSelector';
 import { DownloadRecordSetting } from '../components/settings/DownloadRecordSetting';
+import { WebDAVSetting } from '../components/settings/WebDAVSetting';
 import { Button, Input, Switch } from 'antd';
 import { FileNameTemplateInput } from '../components/settings/FileNameTemplateInput';
 import { VariablePicker } from '../components/settings/VariablePicker';
 import { showInFolder } from '../utils/shell';
 import { path } from '@tauri-apps/api';
+import { checkConnection } from '../ipc/network';
+import { useSettingsStore } from '../stores/settings';
+
+interface ConnectionCheckState {
+  ok: boolean;
+  message: string;
+}
 
 export const Settings: React.FC = () => {
+  const proxyConfig = useSettingsStore((state) => state.proxy);
+  const [checkingConnection, setCheckingConnection] = useState(false);
+  const [connectionCheck, setConnectionCheck] =
+    useState<ConnectionCheckState | null>(null);
+
+  useEffect(() => {
+    setConnectionCheck(null);
+  }, [proxyConfig]);
+
+  const onCheckConnection = async () => {
+    setCheckingConnection(true);
+    setConnectionCheck(null);
+    try {
+      const result = await checkConnection(
+        proxyConfig.enable,
+        proxyConfig.useSystem ? '' : proxyConfig.url,
+      );
+      if (result.status >= 200 && result.status < 400) {
+        setConnectionCheck({
+          ok: true,
+          message: `连接正常（耗时 ${result.latency_ms} ms）`,
+        });
+      } else {
+        setConnectionCheck({
+          ok: false,
+          message: `已连到 x.com，但返回 HTTP ${result.status}`,
+        });
+      }
+    } catch (err) {
+      log.error(err);
+      setConnectionCheck({ ok: false, message: `连接失败：${String(err)}` });
+    } finally {
+      setCheckingConnection(false);
+    }
+  };
+
   return (
     <>
       <PageHeader />
@@ -80,7 +133,17 @@ export const Settings: React.FC = () => {
           <FileNameTemplateInput />
         </Item>
         <VariablePicker />
+      </Section>
+      <Section
+        title="下载记录设置"
+        name="download"
+        titleIcon={<CloudOutlined />}
+        className="pb-[16px]"
+      >
         <DownloadRecordSetting />
+        <SectionContextProvider value={{ name: 'webdav' }}>
+          <WebDAVSetting />
+        </SectionContextProvider>
       </Section>
       <Section title="代理" name="proxy" titleIcon={<GlobalOutlined />}>
         <Item label="启用代理" settingKey="enable" valuePropName="checked">
@@ -108,6 +171,27 @@ export const Settings: React.FC = () => {
         >
           <Input placeholder="代理地址，例如：“http://127.0.0.1:7890”" />
         </Item>
+        <div className="flex min-h-8 items-center gap-3">
+          <Button loading={checkingConnection} onClick={onCheckConnection}>
+            检测连接
+          </Button>
+          {connectionCheck && (
+            <span
+              className={`flex items-center text-sm ${
+                connectionCheck.ok
+                  ? 'text-ant-color-success'
+                  : 'text-ant-color-error'
+              }`}
+            >
+              {connectionCheck.ok ? (
+                <CheckCircleFilled className="mr-1" />
+              ) : (
+                <CloseCircleFilled className="mr-1" />
+              )}
+              {connectionCheck.message}
+            </span>
+          )}
+        </div>
       </Section>
       <Section title="应用" name="app">
         <Item

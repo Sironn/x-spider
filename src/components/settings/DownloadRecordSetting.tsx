@@ -211,8 +211,8 @@ export const DownloadRecordSetting: React.FC = () => {
   ];
 
   return (
-    <>
-      <section className="mb-4">
+    <div className="flex flex-col gap-3">
+      <section>
         <div className="flex min-h-8 items-center">
           <span className="text-sm font-bold leading-8">下载记录</span>
           <Tooltip
@@ -226,7 +226,7 @@ export const DownloadRecordSetting: React.FC = () => {
               aria-hidden
             />
           </Tooltip>
-          <div className="ml-auto flex h-8 items-center gap-1">
+          <div className="ml-auto flex h-8 items-center gap-2">
             <Switch
               checked={recordEnabled}
               onChange={(checked) => {
@@ -355,6 +355,6 @@ export const DownloadRecordSetting: React.FC = () => {
           scroll={{ y: 360 }}
         />
       </Modal>
-    </>
+    </div>
   );
 };

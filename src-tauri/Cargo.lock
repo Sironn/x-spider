@@ -4977,6 +4977,7 @@ dependencies = [
 name = "x-spider"
 version = "0.0.0"
 dependencies = [
+ "cocoa",
  "reqwest",
  "rusqlite",
  "serde",
@@ -4984,6 +4985,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-window-state",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
