@@ -13,7 +13,7 @@ pub struct Response {
   body: Value,
 }
 
-fn build_client(
+pub(crate) fn build_client(
   enable_proxy: bool,
   proxy_url: &str,
   timeout_secs: Option<u64>,
@@ -44,7 +44,7 @@ fn build_client(
     .or(Err("Failed to build reqwest client".to_string()))
 }
 
-fn format_reqwest_error(err: &reqwest::Error) -> String {
+pub(crate) fn format_reqwest_error(err: &reqwest::Error) -> String {
   let mut message = err.to_string();
   let mut source = std::error::Error::source(err);
   while let Some(cause) = source {

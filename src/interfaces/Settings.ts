@@ -32,6 +32,12 @@ export interface Settings_V2 {
   app: {
     writeLogs: boolean;
   };
+  webdav: {
+    url: string;
+    username: string;
+    password: string;
+    remotePath: string;
+  };
 }
 
 export type Settings = Settings_V2;

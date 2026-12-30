@@ -12,6 +12,8 @@ const context = createContext<Pick<SectionProps, 'name'>>({
   name: '',
 });
 
+export const SectionContextProvider = context.Provider;
+
 export const Section: React.FC<SectionProps> = ({
   name,
   title,

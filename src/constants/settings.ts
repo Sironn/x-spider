@@ -17,6 +17,12 @@ export const DEFAULT_SETTINGS: Settings = {
   app: {
     writeLogs: false,
   },
+  webdav: {
+    url: '',
+    username: '',
+    password: '',
+    remotePath: '/x-spider/download_records.json',
+  },
 };
 
 export const CURRENT_SETTINGS_VERSION = 3;

@@ -1,17 +1,22 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react';
 import { PageHeader } from '../components/PageHeader';
-import { Section } from '../components/settings/Section';
+import {
+  Section,
+  SectionContextProvider,
+} from '../components/settings/Section';
 import { Item } from '../components/settings/Item';
 import {
   CheckCircleFilled,
   CloseCircleFilled,
+  CloudOutlined,
   DownloadOutlined,
   GlobalOutlined,
 } from '@ant-design/icons';
 import Joi from 'joi';
 import { SavePathSelector } from '../components/settings/SavePathSelector';
 import { DownloadRecordSetting } from '../components/settings/DownloadRecordSetting';
+import { WebDAVSetting } from '../components/settings/WebDAVSetting';
 import { Button, Input, Switch } from 'antd';
 import { FileNameTemplateInput } from '../components/settings/FileNameTemplateInput';
 import { VariablePicker } from '../components/settings/VariablePicker';
@@ -128,7 +133,17 @@ export const Settings: React.FC = () => {
           <FileNameTemplateInput />
         </Item>
         <VariablePicker />
+      </Section>
+      <Section
+        title="下载记录设置"
+        name="download"
+        titleIcon={<CloudOutlined />}
+        className="pb-[16px]"
+      >
         <DownloadRecordSetting />
+        <SectionContextProvider value={{ name: 'webdav' }}>
+          <WebDAVSetting />
+        </SectionContextProvider>
       </Section>
       <Section title="代理" name="proxy" titleIcon={<GlobalOutlined />}>
         <Item label="启用代理" settingKey="enable" valuePropName="checked">
