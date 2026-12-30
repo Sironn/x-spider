@@ -57,6 +57,7 @@ export const WebDAVSetting: React.FC = () => {
     new Promise<boolean>((resolve) => {
       modal.confirm({
         title: '覆盖云端备份',
+        centered: true,
         content:
           '云端已有备份文件，继续上传会用本地记录覆盖它。若云端有本机没有的记录，请先点「从云端恢复」合并后再上传。',
         okText: '继续上传',

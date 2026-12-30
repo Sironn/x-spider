@@ -118,6 +118,7 @@ export const Account: React.FC = () => {
         onCancel={() => setModalOpen(false)}
         open={modalOpen}
         title="设置 Twitter 的 Cookie"
+        centered
       >
         <Form
           labelCol={{ span: 5 }}
@@ -157,6 +158,7 @@ export const Account: React.FC = () => {
               Modal.confirm({
                 title: '寻找 CookieString 的方法',
                 icon: null,
+                centered: true,
                 content: (
                   <>
                     <p>1. 打开推特并登录。</p>

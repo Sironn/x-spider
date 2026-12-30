@@ -87,6 +87,7 @@ export const DownloadRecordSetting: React.FC = () => {
 
     modal.confirm({
       title: '删除下载记录',
+      centered: true,
       content: `确定删除 ${targets.length} 条记录吗？只删除记录，不会删除磁盘上的文件。`,
       okText: '删除',
       okButtonProps: { danger: true },
