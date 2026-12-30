@@ -24,6 +24,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
           network::network_fetch,
           network::network_get_system_proxy_url,
+          network::network_check_connection,
           download_record::download_record_exists,
           download_record::download_record_upsert,
           download_record::download_record_search,
